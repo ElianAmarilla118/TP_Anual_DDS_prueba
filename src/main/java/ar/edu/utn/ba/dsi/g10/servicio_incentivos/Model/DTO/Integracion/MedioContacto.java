@@ -28,4 +28,11 @@ public class MedioContacto {
     public void setCorreo(String correoElectronico) {
         this.correoElectronico = correoElectronico;
     }
+    
+    public MedioContacto (Long id, MedioNotificacion tipo, String correo, String telefono){
+        this.id = id;
+        this.tipo = tipo;
+        this.correoElectronico = correo;
+        this.telefono = telefono;
+    }
 }

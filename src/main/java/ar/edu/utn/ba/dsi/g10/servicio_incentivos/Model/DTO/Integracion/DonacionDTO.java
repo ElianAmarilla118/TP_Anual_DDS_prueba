@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -19,7 +21,8 @@ public class DonacionDTO {
     private List<String> categoriasIncluidas = new ArrayList<>();
     private Integer cantBienes;
     private List<Long> segmentadasIncluidas; //SOLO las IDs de las segmentadas. AUN no entregadas.
-    private DonanteDTO donante;
+    //@JsonIgnore 
+    //private DonanteDTO donante;
 
     public Integer cantidadSegmentadasEntregadas() {
         return segmentadasIncluidas == null ? 0 : segmentadasIncluidas.size();

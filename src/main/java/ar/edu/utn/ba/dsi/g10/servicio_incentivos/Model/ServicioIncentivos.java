@@ -7,6 +7,8 @@ import java.util.Map;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.DonacionDTO;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.DonacionMapper;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.DonanteDTO;
+import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.MedioContacto;
+import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.MedioContactoDTO;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.MensajeConfirmacionIncentivosDTO;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.Misiones.CatalogoMisiones;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -61,19 +63,19 @@ public class ServicioIncentivos {
     }
 
     // 3. Nuevo método para ser llamado desde IncentivosController recibiendo el DTO
-    public void procesarNuevaDonacionDTO(DonacionDTO donacionDTO) {
+    public void procesarNuevaDonacionDTO(Long donanteId,DonacionDTO donacionDTO) {
         if (donacionDTO == null) {
             return;
         }
-        DonacionImportada donacion = donacionMapper.aDonacionImportada(donacionDTO);
-        this.procesarNuevaDonacion(donacionDTO.getDonante() != null ? donacionDTO.getDonante().getId() : 0L, donacion);
+        DonacionImportada donacion = donacionMapper.aDonacionImportada(donanteId,donacionDTO);
+        this.procesarNuevaDonacion(donanteId, donacion);
     }
 
     public void procesarNuevaDonacionDTO(long donanteId, DonacionDTO donacionDTO) {
         if (donacionDTO == null) {
             return;
         }
-        DonacionImportada donacion = donacionMapper.aDonacionImportada(donacionDTO);
+        DonacionImportada donacion = donacionMapper.aDonacionImportada(donanteId,donacionDTO);
         this.procesarNuevaDonacion(donanteId, donacion);
     }
 
@@ -260,7 +262,7 @@ public class ServicioIncentivos {
         return repo.eliminar(donanteId);
     }
 
-
+    /* 
     @Transactional
     public PerfilDonante crearPerfil(DonanteDTO donanteDTO) {
         if (donanteDTO == null || donanteDTO.getId() == null) {
@@ -280,6 +282,7 @@ public class ServicioIncentivos {
         repo.guardar(nuevoPerfil);
         return nuevoPerfil;
     }
+    */
 
     public PerfilDonante crearPerfil(long donanteId) {
         CategoriaDonante categoriaInicial = new CategoriaDonante();
@@ -297,11 +300,13 @@ public class ServicioIncentivos {
         }
 
         Long donanteId = donanteDTO.getId();
+        MedioContactoDTO medioDTO = donanteDTO.getContactoPredeterminado();
+        MedioContacto medioActualizado = new MedioContacto(medioDTO.getId(),medioDTO.getTipo(),medioDTO.getCorreo(),medioDTO.getTelefono());
         
         DatosDonante datosDonante = new DatosDonante(
             donanteDTO.getNombre(),
             donanteDTO.getDonaciones(),
-            donanteDTO.getContactoPredeterminado()
+            medioActualizado
         );
 
         // 1. Crear el perfil inicial con su categoría y primera misión

@@ -10,13 +10,13 @@ import java.util.List;
 @Component
 public class DonacionMapper {
 
-    public DonacionImportada aDonacionImportada(DonacionDTO dto) {
+    public DonacionImportada aDonacionImportada(Long donanteId,DonacionDTO dto) {
         if (dto == null) {
             return null;
         }
 
         DonacionImportada importada = new DonacionImportada();
-        importada.setDonanteId(dto.getDonante().getId());
+        importada.setDonanteId(donanteId);
         importada.setDonacionId(dto. getId() != null ? dto.getId() : 0L);
         importada.setCantidadDonada(dto.getCantBienes() != null ? dto.getCantBienes() : 0);
 

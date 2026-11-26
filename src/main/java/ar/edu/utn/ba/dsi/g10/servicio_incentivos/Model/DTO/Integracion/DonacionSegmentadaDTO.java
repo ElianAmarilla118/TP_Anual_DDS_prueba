@@ -13,7 +13,7 @@ import lombok.Setter;
 public class DonacionSegmentadaDTO {
     private Long idSegmentada;
     private Integer cantidad; //cantidad de bienes?
-   // private UnidadMedida unidad;
+    private UnidadMedida unidad;
 }
 
 // No hacemos nada con la UnidadMedida, ver que hacer con este parametro

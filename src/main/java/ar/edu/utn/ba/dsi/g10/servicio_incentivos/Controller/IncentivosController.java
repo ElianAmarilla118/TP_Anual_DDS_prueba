@@ -13,7 +13,10 @@ import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.MisionResponseDTO;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.PosicionRankingDTO;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.DonacionDTO;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.DonanteDTO;
+import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.MedioContacto;
+import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.MedioContactoDTO;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Integracion.MensajeConfirmacionIncentivosDTO;
+//import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.Mapper;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.PerfilMetricasDTO;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.DTO.InsigniaResponseDTO;
 import org.springframework.http.ResponseEntity;
@@ -40,12 +43,12 @@ public class IncentivosController {
             @PathVariable Long donanteId,
             @RequestBody DonacionDTO donacion) {
             
-            DonacionImportada donacionImportada = new DonacionImportada();
-            servicio.procesarNuevaDonacionDTO(donacion);
+            //DonacionImportada donacionImportada = new DonacionImportada();
+            servicio.procesarNuevaDonacionDTO(donanteId,donacion);
         return ResponseEntity.ok("Donación procesada correctamente");
     }
 
-    // get funcionando, Se instancio una mision racha y al donar este iba aumentando el progreso.
+   
     @GetMapping("/{donanteId}/misiones")
     public ResponseEntity<?> obtenerMisionActual(@PathVariable Long donanteId) {
    
@@ -183,13 +186,14 @@ public class IncentivosController {
         if (existente == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Perfil no encontrado");
         }
-
         PerfilDonante perfil = servicio.getMetricas(donanteId);
+        MedioContactoDTO medioDTO = perfilActualizado.getContactoPredeterminado();
+        MedioContacto medioActualizado = new MedioContacto(medioDTO.getId(),medioDTO.getTipo(),medioDTO.getCorreo(),medioDTO.getTelefono());
         //perfil.setNombre(perfilActualizado.getNombre());
         perfil.setDatosDonante(new DatosDonante(
                 perfilActualizado.getNombre(),
                 perfilActualizado.getDonaciones(),
-                perfilActualizado.getContactoPredeterminado()
+                medioActualizado
         ));
         perfil.cargarDatos();
         servicio.guardarPerfil(perfil);

@@ -66,6 +66,7 @@ public class Mapper {
         return this;
     }
 
+    /* 
     public Mapper transformarDonacionDTO(DonacionDTO donacionDTO) {
         if (donacionDTO == null) {
             return this;
@@ -78,7 +79,7 @@ public class Mapper {
         this.fechaEntrada = donacionDTO.getFechaEntrada();
         return this;
     }
-
+*/
 
 
     public int getId() {

@@ -15,5 +15,5 @@ public class DonanteDTO {
     private Long id;
     private String nombre;
     private List<DonacionDTO> donaciones;
-    private MedioContacto contactoPredeterminado;
+    private MedioContactoDTO contactoPredeterminado;
 }
