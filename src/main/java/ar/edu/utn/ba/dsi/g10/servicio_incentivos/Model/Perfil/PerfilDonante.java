@@ -369,41 +369,32 @@ public ProgresoMision obtenerProgresoDeDonacion(Long idDonacion) {
 }
 
 
+public void procesarDonacionConfirmada(MensajeConfirmacionIncentivosDTO mensaje) {
+    if (mensaje == null || mensaje.getIdEntidad() == null) return;
 
-    public void procesarDonacionConfirmada(MensajeConfirmacionIncentivosDTO mensaje) {
-        if (mensaje == null) return;
+    int idOrganizacion = mensaje.getIdEntidad().intValue();
+    if (!verificarIdOrganizacionEnHistorial(idOrganizacion)) {
+        agregarIdOrganizacionEnHistorial(idOrganizacion);
+    }
 
-        Long idEntidad = mensaje.getIdEntidad();
-        Long idDonacion = mensaje.getIdAsignada();
-
-        if (idEntidad == null || idDonacion == null) {
-            return;
-        }
-
-        int idOrganizacion = idEntidad.intValue();
-
-        if (!verificarIdOrganizacionEnHistorial(idOrganizacion)) {
-            agregarIdOrganizacionEnHistorial(idOrganizacion);
-        }
-
-         ProgresoMision progreso = obtenerProgresoDeDonacion(idDonacion);
-        if (progreso != null) {
-        progreso.marcarExitosa(idDonacion);}
-
-            if (organizacionesAyudadas != null) {
-                for (OrganizacionAyudada organizacion : organizacionesAyudadas) {
-                    if (organizacion.getIdOrganizacion() == idOrganizacion) {
-                        if (mensaje.getIdSegmentadasIncluidos() != null) {
-                            organizacion.agregarIdSegmentadas(mensaje.getIdSegmentadasIncluidos());
-                        }
-                        break;
-                    }
-                }
+    if (organizacionesAyudadas != null && mensaje.getIdSegmentadasIncluidos() != null) {
+        for (OrganizacionAyudada org : organizacionesAyudadas) {
+            if (org.getIdOrganizacion() == idOrganizacion) {
+                org.agregarIdSegmentadas(mensaje.getIdSegmentadasIncluidos());
+                break;
             }
-
-            progreso.actualizar();
         }
+    }
 
+    if (historialMisiones != null && mensaje.getIdSegmentadasIncluidos() != null) {
+        for (ProgresoMision progreso : historialMisiones) {
+            if (progreso.contieneAlgunaSegmentada(mensaje.getIdSegmentadasIncluidos())) {
+                progreso.marcarExitosaPorSegmentadas(mensaje.getIdSegmentadasIncluidos());
+                progreso.actualizar();
+            }
+        }
+    }
+}
 
     public boolean realizoDonacion(long id) {
         ProgresoMision progreso = getProgreso();
@@ -411,11 +402,13 @@ public ProgresoMision obtenerProgresoDeDonacion(Long idDonacion) {
     }
 
     public void cargarDatos() {
-        if (datosDonante == null) {
-            return;
-        }
-        this.donanteID = datosDonante.getId();
-        this.nombre = datosDonante.getNombre();
-        this.contactoPredeterminado = datosDonante.getContactoPredeterminado();
+    if (datosDonante == null) {
+        return;
     }
+    if (datosDonante.getId() > 0) {
+        this.donanteID = datosDonante.getId();
+    }
+    this.nombre = datosDonante.getNombre();
+    this.contactoPredeterminado = datosDonante.getContactoPredeterminado();
+}
 }

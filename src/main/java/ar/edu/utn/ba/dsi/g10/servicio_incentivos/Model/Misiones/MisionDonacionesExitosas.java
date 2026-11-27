@@ -25,7 +25,7 @@ public class MisionDonacionesExitosas extends Mision {
         double contadorExitosas = 0;
 
         for (DonacionImportada donacionInstancia : historialMision) {
-            if (contadorExitosas >= 10) {
+            if (contadorExitosas >= donacionesExitosasRequeridas) {
                 break;
             }
             if (donacionInstancia.isExitosa()) {

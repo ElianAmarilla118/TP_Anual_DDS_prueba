@@ -26,7 +26,7 @@ public class DatosDonante {
     @Transient
     private List<DonacionDTO> donaciones;
 
-    @OneToOne
+   @OneToOne(cascade = CascadeType.ALL)
     private MedioContacto contactoPredeterminado;
 
     public DatosDonante(String nombre, List<DonacionDTO> donaciones, MedioContacto contactoPredeterminado) {

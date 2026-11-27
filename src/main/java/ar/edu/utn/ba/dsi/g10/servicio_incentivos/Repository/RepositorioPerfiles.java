@@ -66,4 +66,12 @@ Optional<PerfilDonante> buscarPorDonacionId(@org.springframework.data.repository
            "GROUP BY p.donanteID " +
            "ORDER BY COUNT(hm) DESC")
     List<PosicionRanking> obtenerRankingMensualNativo();
+
+
+    @Query("SELECT DISTINCT p FROM PerfilDonante p " +
+       "JOIN p.historialMisiones hm " +
+       "JOIN hm.historialDonaciones d " +
+       "JOIN d.segmentadasIncluidas s " +
+       "WHERE s IN :idsSegmentadas")
+Optional<PerfilDonante> buscarPorSegmentadasIds(@org.springframework.data.repository.query.Param("idsSegmentadas") List<Long> idsSegmentadas);
 }

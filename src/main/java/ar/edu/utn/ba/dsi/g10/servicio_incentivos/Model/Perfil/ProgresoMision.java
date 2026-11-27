@@ -204,5 +204,22 @@ public class ProgresoMision {
         }
     }
 
+    public boolean contieneAlgunaSegmentada(List<Long> idsSegmentadas) {
+    if (idsSegmentadas == null || idsSegmentadas.isEmpty()) return false;
+    return historialDonaciones.stream()
+            .anyMatch(d -> d.getSegmentadasIncluidas() != null &&
+                    d.getSegmentadasIncluidas().stream().anyMatch(idsSegmentadas::contains));
+}
+
+public void marcarExitosaPorSegmentadas(List<Long> idsSegmentadas) {
+    if (idsSegmentadas == null || idsSegmentadas.isEmpty()) return;
+    for (DonacionImportada donacion : historialDonaciones) {
+        if (donacion.getSegmentadasIncluidas() != null &&
+                donacion.getSegmentadasIncluidas().stream().anyMatch(idsSegmentadas::contains)) {
+            donacion.setExitosa(true);
+        }
+    }
+}
+
 }
 

@@ -178,28 +178,18 @@ public class IncentivosController {
     
     // PUT: Actualizar un perfil existente buscando por ID
     @PutMapping("/perfiles/{donanteId}")
-    public ResponseEntity<String> actualizarPerfil(
-            @PathVariable Long donanteId,
-            @RequestBody DonanteDTO perfilActualizado) {
+public ResponseEntity<String> actualizarPerfil(
+        @PathVariable Long donanteId,
+        @RequestBody DonanteDTO perfilActualizado) {
 
-        PerfilDonante existente = servicio.getMetricas(donanteId);
-        if (existente == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Perfil no encontrado");
-        }
-        PerfilDonante perfil = servicio.getMetricas(donanteId);
-        MedioContactoDTO medioDTO = perfilActualizado.getContactoPredeterminado();
-        MedioContacto medioActualizado = new MedioContacto(medioDTO.getId(),medioDTO.getTipo(),medioDTO.getCorreo(),medioDTO.getTelefono());
-        //perfil.setNombre(perfilActualizado.getNombre());
-        perfil.setDatosDonante(new DatosDonante(
-                perfilActualizado.getNombre(),
-                perfilActualizado.getDonaciones(),
-                medioActualizado
-        ));
-        perfil.cargarDatos();
-        servicio.guardarPerfil(perfil);
-
-        return ResponseEntity.ok("Perfil actualizado correctamente");
+    PerfilDonante existente = servicio.getMetricas(donanteId);
+    if (existente == null) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Perfil no encontrado");
     }
+
+    servicio.actualizarPerfilDesdeDTO(donanteId, perfilActualizado);
+    return ResponseEntity.ok("Perfil actualizado correctamente");
+}
 
     // DELETE: Eliminar un perfil de donante por ID
     @DeleteMapping("/perfiles/{donanteId}")

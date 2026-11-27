@@ -11,8 +11,8 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class RestClientMensajesConfig {
     //ver valor en pom.xml
-    @Value("${conexiones.cola-de-mensajes:http://localhost:8085}")
-    private String urlMensajes;
+    @Value("${conexiones.cola-de-mensajes:http://localhost:8082}")
+    private String urlMensajes; 
 
  @Bean
     public RestClient.Builder restClientBuilder() {

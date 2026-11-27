@@ -1,7 +1,11 @@
 package ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.Misiones;
 
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.CategoriasDonante.Categoria;
 
 @Service
 @Transactional 
@@ -86,4 +90,39 @@ public class CatalogoMisiones {
                     return misiones.save(mision);
                 });
     }
+
+    public Optional<Mision> obtenerSiguienteMision(Mision misionActual) {
+    if (misionActual == null) return Optional.empty();
+    return misiones.findByCategoriaOrderByOrdenAsc(misionActual.getCategoriaEnum()).stream()
+            .filter(m -> m.getOrden() > misionActual.getOrden())
+            .findFirst();
+    }
+
+  public Optional<Mision> obtenerPrimeraMisionDeCategoria(Categoria categoria) {
+    if (categoria == null) return Optional.empty();
+
+    Optional<Mision> existente = misiones.findFirstByCategoriaOrderByOrdenAsc(categoria);
+    if (existente.isPresent()) {
+        return existente;
+    }
+
+    if (categoria == Categoria.SOSTENEDOR) {
+        MisionHabilDonador misionSostenedor = new MisionHabilDonador();
+        misionSostenedor.setNombre("Compromiso Constante");
+        misionSostenedor.setDescripcion("Donar un total de 20 bienes acumulados");
+        misionSostenedor.setCategoria(Categoria.SOSTENEDOR);
+        misionSostenedor.setCantidadBienesRequerida(20.0);
+        misionSostenedor.setOrden(1);
+
+        Insignia insignia = new Insignia();
+        insignia.setNombre("Sostenedor Solidario");
+        insignia.setDescripcion("Otorgada por alcanzar 20 bienes donados como Sostenedor");
+        misionSostenedor.setInsignia(insignia);
+
+        return Optional.of(misiones.save(misionSostenedor));
+    }
+
+    return Optional.empty();
+}
+
 }
