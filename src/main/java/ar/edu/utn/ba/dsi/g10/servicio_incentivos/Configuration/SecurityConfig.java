@@ -25,9 +25,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // 1. Observabilidad y Healthchecks: solo health, info y prometheus sin token
-                        .requestMatchers(EndpointRequest.to("health", "info", "prometheus")).permitAll()
+                        .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
                         // Bloquear cualquier otro endpoint de Actuator
-                        .requestMatchers(EndpointRequest.toAnyEndpoint()).denyAll()
+                        //.requestMatchers(EndpointRequest.toAnyEndpoint()).denyAll()
 
                         // 2. Callback interno desde Broker de Integración (si no propaga JWT de usuario)
                         .requestMatchers("/incentivos/entregasConfirmadas").permitAll()
