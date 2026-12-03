@@ -6,23 +6,11 @@ services:
     healthCheckPath: /actuator/health/liveness
     plan: free
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: incentivos-db
-          property: connectionString
+      - key: DATABASE_JDBC_URL
+        sync: false
       - key: DATABASE_USERNAME
-        fromDatabase:
-          name: incentivos-db
-          property: user
+        sync: false
       - key: DATABASE_PASSWORD
-        fromDatabase:
-          name: incentivos-db
-          property: password
+        sync: false
       - key: EXPOSED_ENDPOINTS
         value: health,info,prometheus
-
-databases:
-  - name: incentivos-db
-    plan: free
-    databaseName: incentivos_db
-    user: postgres
