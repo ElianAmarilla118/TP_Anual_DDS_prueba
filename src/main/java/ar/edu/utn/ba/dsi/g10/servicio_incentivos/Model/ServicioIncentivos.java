@@ -29,6 +29,12 @@ import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.Perfil.ProgresoMision;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.Ranking.PosicionRanking;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Repository.RepositorioPerfiles;
 import ar.edu.utn.ba.dsi.g10.servicio_incentivos.Model.CategoriasDonante.CategoriaDonante;
+
+
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 /*<<<<<<< HEAD
 =======
 import org.springframework.scheduling.annotation.Scheduled;
@@ -44,22 +50,26 @@ import java.util.List;
 @Service
 @Transactional
 public class ServicioIncentivos {
+    private static final Logger log = LoggerFactory.getLogger(ServicioIncentivos.class);
     private final RepositorioPerfiles repo;
     private final CatalogoMisiones catalogoMisiones;
-    private final DonacionMapper donacionMapper; // 1. Inyección del Mapper
-
-   
+    private final DonacionMapper donacionMapper;
     private final RestClient restClientMensajes;
-
+    private final RestClient restClientN8n;
+    private final MeterRegistry meterRegistry;
 
     public ServicioIncentivos(RepositorioPerfiles repo,
-                              CatalogoMisiones catalogoMisiones,
-                              DonacionMapper donacionMapper,
-                               @Qualifier("restClientMensajes") RestClient restClientMensajes) { // 2. Constructor actualizado
+                            CatalogoMisiones catalogoMisiones,
+                            DonacionMapper donacionMapper,
+                            @Qualifier("restClientMensajes") RestClient restClientMensajes,
+                            RestClient.Builder restClientBuilder,
+                            MeterRegistry meterRegistry) {
         this.repo = repo;
         this.catalogoMisiones = catalogoMisiones;
         this.donacionMapper = donacionMapper;
         this.restClientMensajes = restClientMensajes;
+        this.restClientN8n = restClientBuilder.build();
+        this.meterRegistry = meterRegistry;
     }
 
     // 3. Nuevo método para ser llamado desde IncentivosController recibiendo el DTO
@@ -136,10 +146,11 @@ public class ServicioIncentivos {
         return obtenerPerfil(donanteID);
     }
 
-   public void enviarInsigniaAN8N(PerfilDonante perfil) {
+  public void enviarInsigniaAN8N(PerfilDonante perfil) {
     if (perfil == null || perfil.getInsignias().isEmpty()) return;
+
+    Timer.Sample sample = Timer.start(meterRegistry);
     try {
-        RestTemplate restTemplate = new RestTemplate();
         Insignia ultimaInsignia = perfil.getInsignias().get(perfil.getInsignias().size() - 1);
 
         Map<String, Object> body = new HashMap<>();
@@ -148,9 +159,17 @@ public class ServicioIncentivos {
         body.put("badge", ultimaInsignia.getNombre());
         body.put("description", ultimaInsignia.getDescripcion());
 
-        restTemplate.postForEntity("http://localhost:5678/webhook/Insignias", body, String.class);
+        restClientN8n.post()
+                .uri("http://localhost:5678/webhook/Insignias")
+                .body(body)
+                .retrieve()
+                .toBodilessEntity();
+
+        sample.stop(meterRegistry.timer("incentivos.n8n.webhook.duracion", "resultado", "exito"));
+        log.info("Insignia notificada a n8n para donanteId={}", perfil.getDonanteID());
     } catch (Exception e) {
-        System.out.println("Error enviando evento a n8n: " + e.getMessage());
+        sample.stop(meterRegistry.timer("incentivos.n8n.webhook.duracion", "resultado", "error"));
+        log.warn("Error enviando evento a n8n para donanteId={}: {}", perfil.getDonanteID(), e.getMessage());
     }
 }
 
@@ -160,9 +179,29 @@ private void verificarYCompletarMision(PerfilDonante perfilDonante) {
     }
 
     Mision misionCompletada = perfilDonante.getMisionActual();
+    String categoriaMision = (misionCompletada != null && misionCompletada.getCategoriaEnum() != null)
+            ? misionCompletada.getCategoriaEnum().name()
+            : "DESCONOCIDA";
+
+    // Métrica de misiones completadas por categoría (baja cardinalidad)
+    meterRegistry.counter(
+            "incentivos.misiones.completadas",
+            "categoria", categoriaMision
+    ).increment();
+
     boolean seOtorgoInsignia = perfilDonante.otorgarInsigniaSiCorresponde();
 
+    // Métrica de insignias otorgadas
+    meterRegistry.counter(
+            "incentivos.insignias.otorgadas",
+            "resultado", seOtorgoInsignia ? "ok" : "omitida"
+    ).increment();
+
     if (seOtorgoInsignia) {
+        log.info("Misión completada e insignia otorgada al donanteId={}, mision='{}'",
+                perfilDonante.getDonanteID(),
+                misionCompletada != null ? misionCompletada.getNombre() : "N/A");
+
         notificarEvento(
                 perfilDonante,
                 "MISION_CUMPLIDA",
@@ -170,12 +209,19 @@ private void verificarYCompletarMision(PerfilDonante perfilDonante) {
                 "Completaste la misión '" + misionCompletada.getNombre() + "' y obtuviste una nueva insignia."
         );
         enviarInsigniaAN8N(perfilDonante);
+    } else {
+        log.info("Misión completada sin nueva insignia para donanteId={}, mision='{}'",
+                perfilDonante.getDonanteID(),
+                misionCompletada != null ? misionCompletada.getNombre() : "N/A");
     }
 
     // Buscar siguiente misión en la misma categoría a través de CatalogoMisiones
     var siguienteMisionOpt = catalogoMisiones.obtenerSiguienteMision(misionCompletada);
     if (siguienteMisionOpt.isPresent()) {
-        perfilDonante.asignarMision(siguienteMisionOpt.get());
+        Mision siguiente = siguienteMisionOpt.get();
+        perfilDonante.asignarMision(siguiente);
+        log.info("Siguiente misión asignada al donanteId={}: '{}'",
+                perfilDonante.getDonanteID(), siguiente.getNombre());
     } else {
         // Completó todas las misiones de la categoría actual -> asciende de categoría
         String categoriaAnterior = perfilDonante.getCategoria();
@@ -183,6 +229,9 @@ private void verificarYCompletarMision(PerfilDonante perfilDonante) {
         String categoriaNueva = perfilDonante.getCategoria();
 
         if (!categoriaAnterior.equals(categoriaNueva)) {
+            log.info("Cambio de categoría para donanteId={}: {} -> {}",
+                    perfilDonante.getDonanteID(), categoriaAnterior, categoriaNueva);
+
             notificarEvento(
                     perfilDonante,
                     "CAMBIO_CATEGORIA",
@@ -193,14 +242,17 @@ private void verificarYCompletarMision(PerfilDonante perfilDonante) {
             if (perfilDonante.getCategoriaDonante() != null) {
                 var catEnum = perfilDonante.getCategoriaDonante().getCategoriaEnum();
                 catalogoMisiones.obtenerPrimeraMisionDeCategoria(catEnum)
-                        .ifPresent(perfilDonante::asignarMision);
+                        .ifPresent(nuevaMision -> {
+                            perfilDonante.asignarMision(nuevaMision);
+                            log.info("Primera misión de categoría {} asignada al donanteId={}: '{}'",
+                                    categoriaNueva, perfilDonante.getDonanteID(), nuevaMision.getNombre());
+                        });
             }
         }
     }
 
     this.guardarPerfil(perfilDonante);
 }
-
 
 
     @Transactional(readOnly = true)

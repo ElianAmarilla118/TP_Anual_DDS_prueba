@@ -36,6 +36,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class IncentivosController {
     private final ServicioIncentivos servicio;
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(IncentivosController.class);
     
     //post funcionando
     @PostMapping("/{donanteId}/donaciones")
@@ -118,8 +119,7 @@ public class IncentivosController {
                 .toList();
 
 
-    System.out.println("DEBUG - Elementos en ranking original: " + ranking.size());
-    System.out.println("DEBUG - Elementos en ranking dto: " + rankingDTO.size());
+    log.debug("Ranking mensual consultado: {} posiciones retornadas", rankingDTO.size());
     return ResponseEntity.ok(rankingDTO);
 }
     //Mismo aca: devuelve una lista de DTOS.

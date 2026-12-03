@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - "alertas.yml"
+
+scrape_configs:
+  - job_name: 'servicio-incentivos'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['servicio-incentivos:8080']

@@ -7,12 +7,16 @@ services:
       dockerfile: Dockerfile
     ports:
       - "8082:8080"
+    labels:
+      - "autoheal=true"
     environment:
       - DATABASE_URL=jdbc:postgresql://incentivos-db:5411/incentivos_db
       - DATABASE_USERNAME=postgres
       - DATABASE_PASSWORD=root
+      - ZIPKIN_URL=http://zipkin:9411/api/v2/spans
     depends_on:
       - incentivos-db
+      - zipkin
 
   broker-integracion:
     build:
@@ -32,3 +36,36 @@ services:
       POSTGRES_DB: incentivos_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: root
+
+  # --- Infraestructura de Autorestart y Observabilidad (Entrega 7) ---
+  autoheal:
+    image: willfarrell/autoheal:latest
+    restart: always
+    environment:
+      - AUTOHEAL_CONTAINER_LABEL=autoheal
+      - AUTOHEAL_INTERVAL=10
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./observabilidad/alertas.yml:/etc/prometheus/alertas.yml
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
+
+  zipkin:
+    image: openzipkin/zipkin:latest
+    ports:
+      - "9411:9411"

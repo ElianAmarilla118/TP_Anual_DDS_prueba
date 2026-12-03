@@ -3,6 +3,7 @@ services:
     name: servicio-incentivos
     runtime: docker
     dockerfilePath: ./servicio_incentivos/Dockerfile
+    healthCheckPath: /actuator/health/liveness
     plan: free
     envVars:
       - key: DATABASE_URL
@@ -17,6 +18,8 @@ services:
         fromDatabase:
           name: incentivos-db
           property: password
+      - key: EXPOSED_ENDPOINTS
+        value: health,info,prometheus
 
 databases:
   - name: incentivos-db
