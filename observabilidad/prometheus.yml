@@ -5,7 +5,8 @@ rule_files:
   - "alertas.yml"
 
 scrape_configs:
-  - job_name: 'servicio-incentivos'
+  - job_name: 'servicio-incentivos-render'
+    scheme: https
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['servicio-incentivos:8080']
+      - targets: [https://servicio-incentivos.onrender.com]
