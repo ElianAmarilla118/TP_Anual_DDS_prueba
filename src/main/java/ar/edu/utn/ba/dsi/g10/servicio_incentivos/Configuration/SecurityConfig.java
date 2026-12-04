@@ -28,10 +28,8 @@ public class SecurityConfig {
                         .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()
                         // Bloquear cualquier otro endpoint de Actuator
                         //.requestMatchers(EndpointRequest.toAnyEndpoint()).denyAll()
-
-                        // 2. Callback interno desde Broker de Integración (si no propaga JWT de usuario)
+                        .requestMatchers("/error", "/incentivos/perfiles", "/incentivos/perfiles/*").permitAll()
                         .requestMatchers("/incentivos/entregasConfirmadas").permitAll()
-
                         // 3. Todos los endpoints de negocio (/incentivos/**) exigen token JWT válido de Keycloak
                         .anyRequest().authenticated()
                 )
