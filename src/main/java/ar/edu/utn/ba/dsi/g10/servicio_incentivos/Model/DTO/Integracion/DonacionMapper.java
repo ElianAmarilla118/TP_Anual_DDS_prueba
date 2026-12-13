@@ -10,47 +10,29 @@ import java.util.List;
 @Component
 public class DonacionMapper {
 
-    public DonacionImportada aDonacionImportada(Long donanteId,DonacionDTO dto) {
-        if (dto == null) {
-            return null;
-        }
-
-        DonacionImportada importada = new DonacionImportada();
-        importada.setDonanteId(donanteId);
-        importada.setDonacionId(dto. getId() != null ? dto.getId() : 0L);
-        importada.setCantidadDonada(dto.getCantBienes() != null ? dto.getCantBienes() : 0);
-
-        List<String> categorias = dto.getCategoriasIncluidas();
-        if (categorias != null) {
-            importada.setCategoria(categorias);
-        }
-        else {
-            //#1: que devuelva una lista simple con elemento "general"
-            importada.setCategoria(List.of());
-        }
-        importada.setSegmentadasIncluidas(dto.getSegmentadasIncluidas());
-
-
-        /* 
-        // Determinar si la donación se considera entregada/exitosa
-
-        AHORA: esto se hace cuando recibe un mensaje del broker, que indica que la donacion fue entregada.. 
-
-        
-        boolean esExitosa = dto.getCantidadSegmentadasEntregadas() != null
-                && dto.getCantidadSegmentadasEntregadas() > 0;
-        importada.setExitosa(esExitosa);
-         */
-        // Conversión de Date a LocalDate para la racha
-        if (dto.getFechaEntrada() != null) {
-            LocalDate fecha = dto.getFechaEntrada().toInstant()
-                    .atZone(ZoneId.systemDefault())
-                    .toLocalDate();
-            importada.setFechaDonacion(fecha);
-        } else {
-            importada.setFechaDonacion(LocalDate.now());
-        }
-
-        return importada;
+   public DonacionImportada aDonacionImportada(Long donanteId, DonacionDTO dto) {
+    if (dto == null) {
+        return null;
     }
+
+    DonacionImportada importada = new DonacionImportada();
+    importada.setDonanteId(donanteId != null ? donanteId : 0L);
+    importada.setDonacionId(dto.getId() != null ? dto.getId() : 0L);
+    importada.setCantidadDonada(dto.getCantBienes() != null ? dto.getCantBienes() : 0);
+
+    List<String> categorias = dto.getCategoriasIncluidas();
+    importada.setCategoria(categorias != null ? categorias : List.of());
+    importada.setSegmentadasIncluidas(dto.getSegmentadasIncluidas());
+
+    if (dto.getFechaEntrada() != null) {
+        LocalDate fecha = dto.getFechaEntrada().toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+        importada.setFechaDonacion(fecha);
+    } else {
+        importada.setFechaDonacion(LocalDate.now());
+    }
+
+    return importada;
+}
 }
