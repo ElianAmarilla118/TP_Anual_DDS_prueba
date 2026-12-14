@@ -34,7 +34,7 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
-                // Encadenar RateLimitFilter luego de la autenticación JWT para limitar por usuario ('sub') o IP
+                // Encadenar RateLimitFilter luego de la autenticación JWT para limitar por usuario ('sub') o IP.
                 .addFilterAfter(rateLimitFilter, BearerTokenAuthenticationFilter.class);
 
         return http.build();
