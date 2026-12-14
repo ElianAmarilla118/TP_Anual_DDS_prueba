@@ -1,0 +1,36 @@
+.banner {
+  --banner-fg: var(--color-ink);
+  --banner-bg: var(--color-surface);
+  --banner-accent: var(--color-line);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  color: var(--banner-fg);
+  background: var(--banner-bg);
+  border: 1px solid var(--banner-accent);
+  border-left: 6px solid var(--banner-accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  animation: slideDown 0.3s var(--ease-smooth) forwards;
+}
+
+.banner__icon {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.banner--ok {
+  --banner-fg: var(--color-ok);
+  --banner-bg: var(--color-ok-bg);
+  --banner-accent: var(--color-ok);
+}
+
+.banner--error {
+  --banner-fg: var(--color-error);
+  --banner-bg: var(--color-error-bg);
+  --banner-accent: var(--color-error);
+}

@@ -1,0 +1,72 @@
+:root {
+    /* Estructura y Cabeceras · Slate Dark 900 (Se mantienen tus colores exactos) */
+    --color-primary: #0f172a;
+    --color-primary-dark: #020617;
+    --color-primary-light: #334155;
+    --color-on-primary: #ffffff;
+
+    /* Acento y Botones Principales · Royal Blue Tech */
+    --color-accent: #2563eb;
+    --color-accent-hover: #1d4ed8;
+    --color-on-accent: #ffffff;
+
+    /* Neutros y Superficies */
+    --color-ink: #0f172a;
+    --color-muted: #64748b;
+    --color-canvas: #f8fafc;        /* Fondo gris/blanco sutil */
+    --color-surface: #ffffff;       /* Tarjetas y formularios blanco puro */
+    --color-line: #e2e8f0;          /* Bordes finos y limpios */
+
+    /* Estados */
+    --color-ok: #16a34a;
+    --color-ok-bg: #f0fdf4;
+    --color-error: #dc2626;
+    --color-error-dark: #991b1b;
+    --color-error-bg: #fef2f2;
+
+    /* Accesibilidad */
+    --focus-ring: 3px solid rgba(37, 99, 235, 0.45);
+    --focus-ring-on-dark: 3px solid #ffffff;
+
+    /* Tipografía Adaptativa */
+    --font-base: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --text-sm: 0.875rem;
+    --text-md: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: clamp(1.25rem, 3vw, 1.5rem);
+    --text-2xl: clamp(1.75rem, 4vw, 2.25rem);
+    --leading-tight: 1.2;
+    --leading-base: 1.6;
+    --weight-regular: 400;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+
+    /* Espaciado y Dimensiones */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2.5rem;
+    --radius: 0.75rem;
+    --radius-pill: 9999px;
+
+    /* Layout y Touch Target Mínimo (Cumple Recomendaciones WCAG AA - 48px) */
+    --container-max: 72rem;
+    --form-max: 56rem;
+    --measure: 70ch;
+    --table-min: 36rem;
+    --hit: 48px;
+
+    /* Sombras Notorias y Profundas */
+    --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 6px 16px -2px rgba(15, 23, 42, 0.09), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 16px 32px -4px rgba(15, 23, 42, 0.14), 0 6px 12px -2px rgba(15, 23, 42, 0.06);
+
+    /* Animaciones Notorias */
+    --duration: 0.25s;
+    --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+    --transition-fast: all var(--duration) var(--ease-smooth);
+    --transition-bounce: all var(--duration) var(--ease-bounce);
+}

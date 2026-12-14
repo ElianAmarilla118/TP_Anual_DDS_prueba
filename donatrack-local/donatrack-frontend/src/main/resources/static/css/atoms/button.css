@@ -1,0 +1,76 @@
+.btn {
+  --btn-bg: var(--color-accent);
+  --btn-fg: var(--color-on-accent);
+  --btn-border: var(--color-accent);
+  --btn-bg-hover: var(--color-accent-hover);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--hit);
+  min-width: var(--hit);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--btn-border);
+  border-radius: var(--radius);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: inherit;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all var(--duration) var(--ease-bounce);
+  user-select: none;
+}
+
+.btn:hover {
+  background: var(--btn-bg-hover);
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: var(--shadow-md);
+}
+
+/* Efecto físico al presionar */
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--primary {
+  --btn-bg: var(--color-primary);
+  --btn-fg: var(--color-on-primary);
+  --btn-border: var(--color-primary);
+  --btn-bg-hover: var(--color-primary-light);
+}
+
+.btn--secondary {
+  --btn-bg: transparent;
+  --btn-fg: var(--color-primary);
+  --btn-border: var(--color-primary);
+  --btn-bg-hover: rgba(15, 23, 42, 0.06);
+}
+
+.btn--danger {
+  --btn-bg: var(--color-error);
+  --btn-fg: var(--color-on-primary);
+  --btn-border: var(--color-error);
+  --btn-bg-hover: var(--color-error-dark);
+}
+
+.btn:disabled, .btn[aria-busy="true"] {
+  opacity: .75;
+  cursor: progress;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.btn[aria-busy="true"]::before {
+  content: "";
+  width: 1.1em;
+  height: 1.1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}

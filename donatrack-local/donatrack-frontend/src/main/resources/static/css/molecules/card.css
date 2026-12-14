@@ -1,0 +1,19 @@
+.card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--duration) var(--ease-bounce), box-shadow var(--duration) var(--ease-smooth), border-color var(--duration) var(--ease-smooth);
+}
+.card:hover, .card:focus-within {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: rgba(37, 99, 235, 0.35);
+}
+
+@media (max-width: 48rem) {
+    .card {
+        padding: var(--space-3);
+    }
+}

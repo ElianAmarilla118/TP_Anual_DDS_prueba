@@ -1,0 +1,414 @@
+services:
+  # =========================================================================
+  # 1. PERSISTENCIA (PostgreSQL Multi-DB + MongoDB)
+  # =========================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - donatrack-net
+
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - donatrack-net
+
+  # =========================================================================
+  # 2. IDENTIDAD Y SSO (Keycloak 26)
+  # =========================================================================
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0.0
+    container_name: keycloak
+    restart: unless-stopped
+    command:
+      - start
+      - --http-port=8080
+      - --proxy-headers=xforwarded
+      - --import-realm
+    ports:
+      - "8180:8080"
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USERNAME}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - donatrack-net
+
+  # =========================================================================
+  # 3. MICROSERVICIOS DE DOMINIO E INTEGRACIÓN
+  # =========================================================================
+  servicio-notificaciones:
+    build:
+      context: ./servicio-notificaciones
+    container_name: servicio-notificaciones
+    restart: unless-stopped
+    labels:
+      - "autoheal=true"
+    ports:
+      - "8085:8083"
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:TieredStopAtLevel=1 -Xms128m -Xmx384m"
+      SERVER_PORT: "8083"
+      MANAGEMENT_PORT: "9091"
+      EXPOSED_ENDPOINTS: health,info,prometheus
+      HEALTH_DETAILS: always
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: notificaciones
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      NOTIFICATIONS_INTERNAL_SECRET: ${INTERNAL_SECRET}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+      TRACING_SAMPLING: "1.0"
+      ZIPKIN_URL: http://zipkin:9411
+      LOKI_URL: http://loki:3100/loki/api/v1/push
+      BREVO_API_KEY: ${BREVO_API_KEY}
+      BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL}
+      BREVO_SENDER_NAME: ${BREVO_SENDER_NAME}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN}
+      TWILIO_PHONE_NUMBER: ${TWILIO_PHONE_NUMBER}
+      TWILIO_WHATSAPP_NUMBER: ${TWILIO_WHATSAPP_NUMBER}
+      TWILIO_WHATSAPP_CONTENT_SID: ${TWILIO_WHATSAPP_CONTENT_SID}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - donatrack-net
+
+  cola-mensajes:
+    build:
+      context: ./cola-de-notificaciones
+    container_name: cola-mensajes
+    restart: unless-stopped
+    labels:
+      - "autoheal=true"
+    ports:
+      - "8082:8082"
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:TieredStopAtLevel=1 -Xms128m -Xmx256m"
+      PORT: "8082"
+      INTERNAL_SECRET: ${INTERNAL_SECRET}
+      INTERNAL_SECRET_IN: ${INTERNAL_SECRET}
+      SERVICIO_NOTIFICACIONES: http://servicio-notificaciones:8083
+      AUTH_URL: http://keycloak:8080
+      REALM: ${KEYCLOAK_REALM}
+      CLIENT_ID: admin-cli
+      ADMIN_USERNAME: ${KC_ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+    depends_on:
+      servicio-notificaciones:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - donatrack-net
+
+  servicio-incentivos:
+    build:
+      context: ./servicio-incentivos
+    container_name: servicio-incentivos
+    restart: unless-stopped
+    labels:
+      - "autoheal=true"
+    ports:
+      - "8084:8080"
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:TieredStopAtLevel=1 -Xms128m -Xmx384m"
+      PORT: "8080"
+      DATABASE_JDBC_URL: jdbc:postgresql://postgres:5432/incentivos_db
+      DATABASE_USERNAME: ${POSTGRES_USER}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      INTERNAL_SECRET: ${INTERNAL_SECRET}
+      COLA_DE_MENSAJES: http://cola-mensajes:8082
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+      ZIPKIN_URL: http://zipkin:9411/api/v2/spans
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      cola-mensajes:
+        condition: service_healthy
+    networks:
+      - donatrack-net
+
+  servicio-logistica:
+    build:
+      context: ./servicio-logistica
+    container_name: servicio-logistica
+    restart: unless-stopped
+    labels:
+      - "autoheal=true"
+    ports:
+      - "8081:8081"
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:TieredStopAtLevel=1 -Xms128m -Xmx384m"
+      SERVER_PORT: "8081"
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/${MONGO_DB}
+      BROKER_URL: http://broker-integracion:8083
+      CALLBACK_URL: http://servicio-logistica:8081/api/planificacion/callback
+      AUTH_URL: http://localhost:8180
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+      OTLP_TRACES_ENDPOINT: http://zipkin:4318/v1/traces
+      LOKI_URL: http://loki:3100/loki/api/v1/push
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - donatrack-net
+
+  servicio-donaciones:
+    build:
+      context: ./servicio-donaciones
+    container_name: servicio-donaciones
+    restart: unless-stopped
+    labels:
+      - "autoheal=true"
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "localhost:host-gateway"
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:TieredStopAtLevel=1 -Xms192m -Xmx512m"
+      SERVER_PORT: "8080"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/db_donaciones
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      INTERNAL_SECRET: ${INTERNAL_SECRET}
+      SERVICIO_INCENTIVOS_URL: http://servicio-incentivos:8080/incentivos
+      COLA_DE_MENSAJES: http://cola-mensajes:8082
+      BROKER_LOGISTICA: http://broker-integracion:8083
+      AUTH_URL: http://localhost:8180
+      REALM: ${KEYCLOAK_REALM}
+      CLIENT_ID: admin-cli
+      ADMIN_USERNAME: ${KC_ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+      OTLP_TRACES_ENDPOINT: http://zipkin:4318/v1/traces
+      LOKI_URL: http://loki:3100/loki/api/v1/push
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      servicio-incentivos:
+        condition: service_healthy
+      cola-mensajes:
+        condition: service_healthy
+    networks:
+      - donatrack-net
+
+  broker-integracion:
+    build:
+      context: ./broker-integracion
+    container_name: broker-integracion
+    restart: unless-stopped
+    labels:
+      - "autoheal=true"
+    ports:
+      - "8083:8083"
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:TieredStopAtLevel=1 -Xms128m -Xmx256m"
+      SERVER_PORT: "8083"
+      # Sin sufijos de path para evitar doble concatenacion en Comunicador
+      SERVICIO_DONACIONES: http://servicio-donaciones:8080
+      SERVICIO_INCENTIVOS: http://servicio-incentivos:8080
+      SERVICIO_LOGISTICA_ONLINE: http://servicio-logistica:8081
+      SERVICIO_LOGISTICA_LOCAL: http://servicio-logistica:8081
+      AUTH_URL: http://keycloak:8080
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+    depends_on:
+      servicio-donaciones:
+        condition: service_healthy
+      servicio-incentivos:
+        condition: service_healthy
+      servicio-logistica:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - donatrack-net
+
+  # =========================================================================
+  # 4. FRONTEND SSR (Cliente Liviano)
+  # =========================================================================
+  donatrack-frontend:
+    build:
+      context: ./donatrack-frontend
+    container_name: donatrack-frontend
+    restart: unless-stopped
+    ports:
+      - "8090:8080"
+    extra_hosts:
+      - "localhost:host-gateway"
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:TieredStopAtLevel=1 -Xms128m -Xmx384m"
+      PORT: "8080"
+      FRONTEND_URL: http://localhost:8090
+      DONACIONES_URL: http://servicio-donaciones:8080
+      INCENTIVOS_URL: http://servicio-incentivos:8080
+      LOGISTICA_URL: http://servicio-logistica:8081
+      NOTIFICACIONES_URL: http://servicio-notificaciones:8083
+      AUTH_URL: http://localhost:8180
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      REALM: ${KEYCLOAK_REALM}
+      USER_CLIENT_ID: ${KEYCLOAK_USER_CLIENT_ID}
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+      ADMIN_CLIENT_ID: admin-cli
+      CLIENT_USERNAME: ${KC_ADMIN_USERNAME}
+      CLIENT_PASSWORD: ${KC_ADMIN_PASSWORD}
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      servicio-donaciones:
+        condition: service_healthy
+    networks:
+      - donatrack-net
+
+  # =========================================================================
+  # 5. OBSERVABILIDAD, TRAZAS, LOGS Y AUTORESTART
+  # =========================================================================
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: zipkin
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "9411:9411"
+      - "4318:4318"
+    networks:
+      - donatrack-net
+
+  loki:
+    image: grafana/loki:latest
+    container_name: loki
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    networks:
+      - donatrack-net
+
+  alloy:
+    image: grafana/alloy:latest
+    container_name: alloy
+    restart: unless-stopped
+    command: run --server.http.listen-addr=0.0.0.0:12345 /etc/alloy/config.alloy
+    volumes:
+      - ./infra/loki/alloy.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - loki
+    networks:
+      - donatrack-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/alertas.yml:/etc/prometheus/alertas.yml:ro
+    networks:
+      - donatrack-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+    depends_on:
+      - prometheus
+      - zipkin
+      - loki
+    networks:
+      - donatrack-net
+
+  autoheal:
+    image: willfarrell/autoheal:latest
+    container_name: autoheal
+    restart: always
+    environment:
+      AUTOHEAL_CONTAINER_LABEL: autoheal
+      AUTOHEAL_INTERVAL: "10"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - donatrack-net
+
+volumes:
+  postgres_data:
+  mongo_data:
+  keycloak_data:
+  grafana_data:
+
+networks:
+  donatrack-net:
+    driver: bridge

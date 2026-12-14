@@ -1,0 +1,89 @@
+spring:
+  application:
+    name: ${SERVICE_NAME:servicio-donaciones}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  graphql:
+    graphiql:
+      enabled: true
+      path: /graphiql
+    graphql:
+      schema:
+        printer:
+          enabled: true
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        default_schema: public
+        jdbc:
+          batch_size: 1000
+        order_inserts: true
+        order_updates: true
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:${conexiones.auth-url}/realms/donatrack}
+  jmx:
+    exposure:
+      include: "*"
+
+keycloak:
+  server-url: ${conexiones.auth-url}
+  realm: ${REALM:donatrack}
+  admin:
+    client-id: ${CLIENT_ID}
+    username: ${ADMIN_USERNAME}
+    password: ${ADMIN_PASSWORD}
+
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: "health,info,prometheus"
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+    jmx:
+      exposure:
+        include: "*"
+  otlp:
+    tracing:
+      endpoint: ${OTLP_TRACES_ENDPOINT:http://localhost:4318/v1/traces}
+      headers:
+        Authorization: ${OTLP_AUTH:}
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
+diasTolerablesDeVencimiento: ${DIASTOLERABLESDEVENCIMIENTO:14}
+
+
+server:
+  port: ${SERVER_PORT:8080}
+
+springdoc:
+  swagger-ui:
+    path: /api-docs
+
+conexiones:
+  servicio-incentivos: ${SERVICIO_INCENTIVOS_URL:http://localhost:8081/incentivos}
+  cola-de-mensajes: ${COLA_DE_MENSAJES:http://localhost:8082}
+  broker-logistica: ${BROKER_LOGISTICA:http://localhost:8083}
+  auth-url: ${AUTH_URL:http://localhost:8085}
+
+horario-baja-carga:
+  cron: ${HORARIO_CRON:0 0 3-8 * * *}
+

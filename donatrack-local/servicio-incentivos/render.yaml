@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: servicio-incentivos
+    runtime: docker
+    dockerfilePath: ./servicio_incentivos/Dockerfile
+    healthCheckPath: /actuator/health/liveness
+    plan: free
+    envVars:
+      - key: DATABASE_JDBC_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: EXPOSED_ENDPOINTS
+        value: health,info,prometheus

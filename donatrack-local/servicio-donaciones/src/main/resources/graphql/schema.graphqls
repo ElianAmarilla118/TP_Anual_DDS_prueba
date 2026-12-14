@@ -1,0 +1,72 @@
+type Query {
+    donacionesSegmentadas(
+        idDonante: ID
+        categoriaNombre: String
+        subcategoriaNombre: String
+        estado: TipoEstadoDonacion
+    ): [DonacionSegmentada]
+
+    categorias: [Categoria]
+}
+
+type DonacionSegmentada {
+    id: ID!
+    bien: Bien
+    subcategoria: Subcategoria
+    estadoActual: EstadoDonacion
+    donacionEstadosHistorico: [EstadoDonacion]
+}
+
+type Bien {
+    id: ID!
+    descripcion: String
+    cantidadOriginal: Int
+    cantidadActual: Int
+    unidad: UnidadMedida
+    fechaVencimiento: String
+}
+
+type Subcategoria {
+    id: ID!
+    nombre: String
+    categoria: Categoria
+}
+
+type Categoria {
+    id: ID!
+    nombre: String
+    tipo: TipoCategoria
+    subcategorias: [Subcategoria]
+}
+
+type EstadoDonacion {
+    id: ID!
+    tipoEstado: TipoEstadoDonacion!
+    justificacion: String
+    esHistorico: Boolean
+}
+
+enum TipoEstadoDonacion {
+    EN_DEPOSITO
+    ASIGNACION_REALIZADA
+    LISTA_PARA_ENTREGAR
+    EN_TRASLADO
+    ENTREGADA
+    ENTREGA_FALLIDA
+    VENCIDA
+}
+
+enum UnidadMedida {
+    KILOS
+    LITROS
+    UNIDADES
+    CAJAS
+}
+
+enum TipoCategoria {
+    ALIMENTO
+    ROPA
+    MEDICAMENTO
+    EQUIPAMIENTO
+    OTRO
+}

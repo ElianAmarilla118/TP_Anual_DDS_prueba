@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Notificaciones')}"></head>
+<body>
+<header th:replace="~{fragments/organisms :: encabezado('notificaciones')}"></header>
+
+<main id="contenido" class="container page">
+  <nav th:replace="~{fragments/molecules :: migas}"></nav>
+
+  <header class="page-head">
+    <h1 class="page-head__title">Notificaciones</h1>
+    <a class="btn" th:href="@{/notificaciones/nueva}">Enviar notificación</a>
+  </header>
+
+  <div th:replace="~{fragments/molecules :: mensajes}"></div>
+
+  <section class="card" aria-labelledby="titulo-lista">
+    <h2 id="titulo-lista" class="sr-only">Listado de notificaciones</h2>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(notificaciones)}">
+      <p class="empty-state__text" th:unless="${errorServicio}">Todavía no se envió ninguna notificación.</p>
+      <p class="empty-state__text" th:if="${errorServicio}">No pudimos cargar el listado.</p>
+      <a class="btn btn--secondary" th:href="@{/notificaciones/nueva}">Enviar la primera</a>
+    </div>
+
+    <div class="table-wrap" role="region" aria-label="Tabla de notificaciones" tabindex="0"
+         th:unless="${#lists.isEmpty(notificaciones)}">
+      <table class="table">
+        <caption class="table__caption" th:text="${#lists.size(notificaciones)} + ' notificaciones'">Notificaciones</caption>
+        <thead>
+          <tr>
+            <th scope="col">Destinatario</th>
+            <th scope="col">Medio</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Asunto y mensaje</th>
+            <th scope="col">Creada</th>
+            <th scope="col">Enviada</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="n : ${notificaciones}">
+            <td th:text="${n.destinatario}">Ana Pérez</td>
+            <td th:text="${n.medioNotificacion}">EMAIL</td>
+            <td>
+              <!-- Variante por estado. Ajustar los valores a los del enum del servicio. -->
+              <span class="badge" th:text="${n.estadoNotificacion}"
+                    th:classappend="${n.estadoNotificacion == 'ENVIADA' ? 'badge--ok' : (n.estadoNotificacion == 'FALLIDA' or n.estadoNotificacion == 'ERROR' ? 'badge--error' : '')}">ENVIADA</span>
+            </td>
+            <td>
+              <strong th:if="${n.asunto}" th:text="${n.asunto}">Asunto</strong>
+              <div th:text="${n.cuerpo}">Cuerpo</div>
+            </td>
+            <td th:text="${#temporals.format(n.fechaCreacion, 'dd/MM/yyyy HH:mm')}">01/01/2027 10:00</td>
+            <td>
+              <span th:if="${n.fechaEnvio}" th:text="${#temporals.format(n.fechaEnvio, 'dd/MM/yyyy HH:mm')}">01/01/2027 10:01</span>
+              <span th:unless="${n.fechaEnvio}">Sin enviar</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/organisms :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,18 @@
+.map {
+    height: 28rem;
+    background: var(--color-canvas);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+.map:focus-visible {
+    outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+    .map {
+        height: 20rem;
+    }
+}

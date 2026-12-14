@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+
+rule_files:
+  - "alertas.yml"
+
+scrape_configs:
+  - job_name: 'servicio-incentivos-render'
+    scheme: https
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: [https://servicio-incentivos.onrender.com]

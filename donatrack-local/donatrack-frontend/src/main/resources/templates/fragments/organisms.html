@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<body>
+
+<!-- ORGANISMO · ENCABEZADO de gestión. Parámetro `activo`: clave de la sección actual (marca su enlace con aria-current).
+     Los enlaces salen de ${navegacion} (ver NavegacionAdvice): no se editan acá. -->
+<header class="topbar" th:fragment="encabezado(activo)" style="padding: 0.25rem 0;">
+  <a class="skip-link" href="#contenido">Ir al contenido</a>
+  <nav class="topbar__inner container" aria-label="Principal" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 48px;">
+    <a class="topbar__brand" th:href="@{/}" style="font-size: 1.1rem; font-weight: bold; white-space: nowrap;">DonaTrack</a>
+
+    <ul class="topbar__list topbar__list--end" style="display: flex; gap: 0.4rem; list-style: none; margin: 0; padding: 0; align-items: center; white-space: nowrap;">
+      <li th:if="${session.userRol != null}">
+        <span class="badge bg-secondary" style="font-size: 0.72rem; padding: 0.2rem 0.4rem;">
+          Rol:&nbsp;<strong th:text="${#strings.replace(session.userRol, 'ROLE_', '')}">ADMIN</strong>
+        </span>
+      </li>
+      <li><a class="topbar__link" th:href="@{/panel}" style="padding: 0.25rem 0.4rem; font-size: 0.82rem;">Panel</a></li>
+      <li><a class="topbar__link" th:href="@{/}" style="padding: 0.25rem 0.4rem; font-size: 0.82rem;">Sitio público</a></li>
+      <li th:if="${session.userRol != null}"><a class="topbar__link" th:href="@{/logout}" style="padding: 0.25rem 0.4rem; font-size: 0.82rem;">Cerrar Sesión</a></li>
+    </ul>
+
+  </nav>
+  <div class="progress" data-progress role="progressbar" aria-label="Cargando" hidden></div>
+</header>
+
+
+<!-- ORGANISMO · ENCABEZADO PÚBLICO. Para visitantes: landing, galería, mapa, legal, login y registro. -->
+<header class="topbar" th:fragment="encabezado-publico(activo)">
+  <a class="skip-link" href="#contenido">Ir al contenido</a>
+  <nav class="topbar__inner container" aria-label="Principal">
+    <a class="topbar__brand" th:href="@{/}">DonaTrack</a>
+
+    <ul class="topbar__list">
+      <li><a class="topbar__link" th:href="@{/galeria}" th:attr="aria-current=${activo == 'galeria'} ? 'true'">Galería</a></li>
+      <li><a class="topbar__link" th:href="@{/mapa}" th:attr="aria-current=${activo == 'mapa'} ? 'true'">Mapa</a></li>
+    </ul>
+
+    <ul class="topbar__list topbar__list--end">
+      <li th:if="${session.userRol != null}">
+        <span class="topbar__link" style="opacity: 0.9; font-size: 0.85rem;">
+          Rol:&nbsp;<strong th:text="${#strings.replace(session.userRol, 'ROLE_', '')}">ADMIN</strong>
+        </span>
+      </li>
+      <li th:if="${session.userRol == null}">
+        <span class="topbar__link" style="opacity: 0.9; font-size: 0.85rem;">
+          Rol:&nbsp;<strong>Invitado</strong>
+        </span>
+      </li>
+      <li><a class="topbar__link" th:if="${session.jwtToken == null}" th:href="@{/login}" th:attr="aria-current=${activo == 'login'} ? 'true'">Iniciar sesión</a></li>
+      <li><a th:if="${session.jwtToken != null}" th:href="@{/logout}" class="topbar__link btn btn-outline-danger">Cerrar Sesión</a></li>
+    </ul>
+  </nav>
+  <div class="progress" data-progress role="progressbar" aria-label="Cargando" hidden></div>
+</header>
+
+<!-- ORGANISMO · PIE. Enlaces siempre disponibles: exploración pública e información legal y de privacidad. -->
+<footer class="footer" th:fragment="pie">
+  <div class="footer__inner container">
+    <p class="footer__text">DonaTrack · UTN Solidaria · UTN.BA</p>
+    <nav aria-label="Información y accesos públicos">
+      <ul class="footer__links">
+        <li><a th:href="@{/galeria}">Galería de entregas</a></li>
+        <li><a th:href="@{/mapa}">Mapa de donaciones</a></li>
+        <li><a th:href="@{/legal}">Información legal y de privacidad</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<!-- ORGANISMO · RECURSOS DEL MAPA. Incluir al final de <main> en las páginas con mapa (Leaflet + js/mapa.js). -->
+<th:block th:fragment="recursos-mapa">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script th:src="@{/js/mapa.js}" defer></script>
+</th:block>
+
+</body>
+</html>

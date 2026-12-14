@@ -1,0 +1,34 @@
+.badge {
+  --badge-bg: var(--color-canvas);
+  --badge-fg: var(--color-ink);
+  --badge-border: var(--color-line);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.2rem var(--space-3);
+  color: var(--badge-fg);
+  background: var(--badge-bg);
+  border: 1px solid var(--badge-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration) var(--ease-smooth);
+}
+
+.badge:hover {
+  transform: scale(1.03);
+}
+
+.badge--ok {
+  --badge-bg: var(--color-ok-bg);
+  --badge-fg: var(--color-ok);
+  --badge-border: rgba(21, 128, 61, 0.3);
+}
+
+.badge--error {
+  --badge-bg: var(--color-error-bg);
+  --badge-fg: var(--color-error);
+  --badge-border: rgba(220, 38, 38, 0.3);
+}

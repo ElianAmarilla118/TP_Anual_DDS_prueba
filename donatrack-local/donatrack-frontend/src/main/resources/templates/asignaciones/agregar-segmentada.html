@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Agregar segmentada')}"></head>
+<body>
+<header th:replace="~{fragments/organisms :: encabezado('asignaciones')}"></header>
+
+<main id="contenido" class="container page">
+    <div th:replace="~{fragments/molecules :: mensajes}"></div>
+
+    <div class="page-head">
+        <h1 class="page-head__title">Agregar Donación a Asignación #<span th:text="${idDonacionAsignada}"></span></h1>
+        <a th:href="@{/asignaciones}" class="btn btn--secondary">Volver al listado</a>
+    </div>
+
+    <form th:action="@{/asignaciones/agregar-segmentada}" method="post" class="form">
+        <input type="hidden" name="idDonacionAsignada" th:value="${idDonacionAsignada}"/>
+
+        <fieldset class="fieldset">
+            <legend class="fieldset__legend">Donaciones Segmentadas en Depósito</legend>
+
+            <div class="field">
+                <label class="field__label" for="idDonacionSegmentada">Donación Disponible *</label>
+                <select class="field__control" id="idDonacionSegmentada" name="idDonacionSegmentada" required>
+                    <option value="">-- Seleccionar Donación en Depósito --</option>
+                    <option th:each="seg : ${segmentadasDisponibles}"
+                            th:value="${seg.idSegmentada}"
+                            th:text="${'#' + seg.idSegmentada + ' - ' + seg.categoria + ' / ' + seg.subcategoria + ' (' + seg.cantidadActual + ' ' + (seg.unidad != null ? seg.unidad : 'unid') + ')'}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn--primary">+ Agregar a la Asignación</button>
+            </div>
+        </fieldset>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/organisms :: pie}"></footer>
+</body>
+</html>

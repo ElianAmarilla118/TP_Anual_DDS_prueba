@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Asignación de donación a necesidad')}"></head>
+<body>
+
+<header th:replace="~{fragments/organisms :: encabezado('donaciones')}"></header>
+
+<main id="contenido" class="container page" style="max-width: var(--form-max);">
+    <header class="page-head">
+        <h1 class="page-head__title">Asignar Donación a Necesidad</h1>
+    </header>
+
+    <a th:href="@{/asignaciones/agregar-segmentada(idDonacionAsignada=${asig.idAsignada})}"
+       class="btn btn--secondary btn--sm">
+        + Agregar donación
+    </a>
+    <section class="card">
+        <form class="form" th:action="@{/asignaciones/nueva}" method="post">
+            <fieldset class="fieldset">
+                <legend class="fieldset__legend">Parámetros de Asignación</legend>
+
+                <div class="field">
+                    <label class="field__label" for="idEntidad">Entidad Beneficiaria *</label>
+                    <select class="field__control" id="idEntidad" name="idEntidad" required>
+                        <option value="">-- Seleccionar Entidad --</option>
+                        <option th:each="entidad : ${entidades}"
+                                th:value="${entidad.id}"
+                                th:text="${entidad.razonSocial != null ? entidad.razonSocial : 'Entidad #' + entidad.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label class="field__label" for="idDonacionSegmentada">Donación Segmentada *</label>
+                    <select class="field__control" id="idDonacionSegmentada" name="idDonacionSegmentada" required>
+                        <option value="">-- Seleccionar Donación en Depósito --</option>
+                        <option th:each="seg : ${segmentadasDisponibles}"
+                                th:value="${seg.idSegmentada}"
+                                th:text="${'#' + seg.idSegmentada + ' - ' + seg.categoria + ' / ' + seg.subcategoria + ' (' + seg.cantidadActual + ' ' + (seg.unidad != null ? seg.unidad : 'unid') + ')'}">
+                        </option>
+                    </select>
+                </div>
+
+            </fieldset>
+
+            <div class="cluster">
+                <button type="submit" class="btn">Confirmar Asignación</button>
+                <a th:href="@{/panel}" class="btn btn--secondary">Cancelar</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/organisms :: pie}"></footer>
+</body>
+</html>

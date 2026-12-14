@@ -1,0 +1,67 @@
+.topbar {
+  background: var(--color-primary, #0f172a);
+  color: #ffffff;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  z-index: 100;
+}
+
+.topbar__inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.topbar__brand {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-lg);
+  color: #ffffff !important;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+}
+
+.topbar__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topbar__list--end {
+  margin-inline-start: auto;
+}
+
+/* Enlaces del Topbar con alto contraste y resalte hover */
+.topbar a,
+.topbar a.nav-link,
+.topbar__list a {
+  color: #ffffff !important;
+  text-decoration: none;
+  font-weight: var(--weight-semibold);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hit);
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius);
+  opacity: 0.95;
+  transition: all var(--duration) var(--ease-smooth);
+}
+
+.topbar a:hover,
+.topbar a.nav-link:hover,
+.topbar__list a:hover {
+  opacity: 1;
+  color: #ffffff !important;
+  background-color: var(--color-accent, #2563eb);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}

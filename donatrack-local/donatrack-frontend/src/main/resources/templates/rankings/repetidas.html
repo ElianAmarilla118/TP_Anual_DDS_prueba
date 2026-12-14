@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rankings repetidos de entidad')}"></head>
+<body>
+
+<header th:replace="~{fragments/organisms :: encabezado('rankings')}"></header>
+
+<main id="contenido" class="container page">
+    <header class="page-head">
+        <h1 class="page-head__title">Entidades Repetidas en Posición #1</h1>
+        <a th:href="@{/rankings}" class="btn btn--secondary">Volver a Rankings</a>
+    </header>
+
+    <div th:replace="~{fragments/molecules :: mensajes}"></div>
+
+    <form method="get" th:action="@{/rankings/repetidas}" class="card form form--wide mb-4">
+        <fieldset class="fieldset">
+            <legend class="fieldset__legend">Filtrar por Donación segmentada</legend>
+            <div class="field-row">
+                <div class="field">
+                    <label class="field__label" for="idDonacion">Seleccionar Donación segmentada:</label>
+                    <select class="field__control" id="idDonacion" name="idDonacion" onchange="this.form.submit()">
+                        <option value="">-- Seleccionar Donación --</option>
+                        <option th:each="d : ${donaciones}"
+                                th:value="${d.id}"
+                                th:selected="${d.id == idDonacionSeleccionada}"
+                                th:text="${'Donación #' + d.id + ' (' + (d.cantBienes != null ? d.cantBienes : 0) + ' bienes)'}">
+                        </option>
+                    </select>
+                </div>
+            </div>
+        </fieldset>
+    </form>
+
+    <div th:if="${repetidas != null and !#lists.isEmpty(repetidas)}" class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>ID Entidad</th>
+                <th>Razón Social</th>
+                <th>Cantidad de Asignaciones en #1</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${repetidas}">
+                <td th:text="${r.idEntidad}"></td>
+                <td th:text="${r.razonSocial != null ? r.razonSocial : 'Entidad #' + r.idEntidad}"></td>
+                <td th:text="${r.cantidadAtendida}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${idDonacionSeleccionada != null and #lists.isEmpty(repetidas)}" class="empty-state">
+        <p class="empty-state__text">No se encontraron entidades repetidas para la donación seleccionada.</p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/organisms :: pie}"></footer>
+</body>
+</html>

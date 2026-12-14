@@ -1,0 +1,24 @@
+.hero {
+    padding: var(--space-5) var(--space-4);
+    color: var(--color-on-primary);
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+}
+.hero__title {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-2xl);
+    color: #ffffff;
+}
+.hero__lead {
+    max-width: 40rem;
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-lg);
+    opacity: 0.95;
+}
+.hero :focus-visible {
+    outline: var(--focus-ring-on-dark);
+}
+@media (max-width: 40rem) {
+    .hero { padding: var(--space-4) var(--space-3); }
+}

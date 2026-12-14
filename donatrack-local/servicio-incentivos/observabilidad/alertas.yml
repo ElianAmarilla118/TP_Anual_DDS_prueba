@@ -1,0 +1,11 @@
+groups:
+  - name: donatrack_alertas
+    rules:
+      - alert: ServicioCaido
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Servicio {{ $labels.job }} caído"
+          description: "La instancia {{ $labels.instance }} no responde al scrape de Prometheus desde hace más de 30 segundos."
