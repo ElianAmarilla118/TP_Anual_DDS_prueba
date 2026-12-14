@@ -45,16 +45,19 @@ public class SecurityConfig {
         return http.build();
     }
 
-    @Bean
+   @Bean
     public JwtDecoder jwtDecoder(
-            @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}") String issuerUri) {
+            @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}") String issuerUri,
+            @Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri:${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/certs}") String jwkSetUri) {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(15_000); // 15s para conectar con Keycloak
-        requestFactory.setReadTimeout(30_000);    // 30s para esperar respuesta en cold start
+        requestFactory.setConnectTimeout(15_000);
+        requestFactory.setReadTimeout(30_000);
 
         RestTemplate restTemplate = new RestTemplate(requestFactory);
-        return NimbusJwtDecoder.withIssuerLocation(issuerUri)
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwkSetUri)
                 .restOperations(restTemplate)
                 .build();
+        decoder.setJwtValidator(org.springframework.security.oauth2.jwt.JwtValidators.createDefaultWithIssuer(issuerUri));
+        return decoder;
     }
 }
