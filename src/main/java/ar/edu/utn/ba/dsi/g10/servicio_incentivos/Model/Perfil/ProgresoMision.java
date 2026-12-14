@@ -141,33 +141,38 @@ public class ProgresoMision {
     }
 
     public void actualizar(DonacionImportada donacion) {
-        if (completada || donacion == null) return;
+    if (completada || donacion == null) return;
 
-        if (donacion.getDonanteId() != perfil.getID()) {
+    if (perfil != null) {
+        if (donacion.getDonanteId() <= 0) {
+            donacion.setDonanteId(perfil.getID());
+        } else if (donacion.getDonanteId() != perfil.getID()) {
             throw new IllegalArgumentException(
-                "La donación pertenece a otro donante"
+                "La donación (donanteId=" + donacion.getDonanteId() +
+                ") pertenece a otro donante (perfilId=" + perfil.getID() + ")"
             );
         }
-
-        boolean yaRegistrada = historialDonaciones.stream()
-            .anyMatch(d -> d.getDonacionId() == donacion.getDonacionId());
-
-        if (yaRegistrada) return;
-
-        historialDonaciones.add(donacion);
-
-        progresoActual = Math.max(
-            0.0,
-            Math.min(
-                100.0,
-                misionAsociada.calcularProgreso(historialDonaciones)
-            )
-        );
-
-        if (progresoActual >= 100.0) {
-            marcarCompletada();
-        }
     }
+
+    DonacionImportada existente = historialDonaciones.stream()
+        .filter(d -> d.getDonacionId() == donacion.getDonacionId())
+        .findFirst()
+        .orElse(null);
+
+    if (existente != null) {
+        if (!existente.isExitosa()) {
+            existente.setCantidadDonada(donacion.getCantidadDonada());
+            existente.setCategoria(donacion.getCategoria());
+            existente.setSegmentadasIncluidas(donacion.getSegmentadasIncluidas());
+            existente.setFechaDonacion(donacion.getFechaDonacion());
+            actualizar();
+        }
+        return;
+    }
+
+    historialDonaciones.add(donacion);
+    actualizar();
+}
     public void actualizar(){
          progresoActual = Math.max(
             0.0,

@@ -216,6 +216,10 @@ public ResponseEntity<String> actualizarPerfil(
         }
     }
 
-
+@ExceptionHandler(IllegalArgumentException.class)
+public ResponseEntity<String> manejarArgumentoInvalido(IllegalArgumentException ex) {
+    log.warn("Solicitud inválida en IncentivosController: {}", ex.getMessage());
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+}
 }
 

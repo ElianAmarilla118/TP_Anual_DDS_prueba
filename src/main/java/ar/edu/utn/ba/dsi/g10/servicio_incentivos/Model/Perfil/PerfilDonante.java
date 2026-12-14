@@ -401,12 +401,9 @@ public void procesarDonacionConfirmada(MensajeConfirmacionIncentivosDTO mensaje)
         return progreso != null && progreso.verificarIdDonacion(id);
     }
 
-    public void cargarDatos() {
+   public void cargarDatos() {
     if (datosDonante == null) {
         return;
-    }
-    if (datosDonante.getId() > 0) {
-        this.donanteID = datosDonante.getId();
     }
     this.nombre = datosDonante.getNombre();
     this.contactoPredeterminado = datosDonante.getContactoPredeterminado();
