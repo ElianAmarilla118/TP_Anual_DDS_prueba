@@ -57,7 +57,7 @@ services:
       KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
       KC_DB_USERNAME: ${POSTGRES_USER}
       KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
-      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME: http://192.168.1.21:8180
       KC_HOSTNAME_STRICT: "false"
       KC_HTTP_ENABLED: "true"
       KC_HEALTH_ENABLED: "true"
@@ -102,7 +102,7 @@ services:
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       NOTIFICATIONS_INTERNAL_SECRET: ${INTERNAL_SECRET}
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://192.168.1.21:8180/realms/${KEYCLOAK_REALM}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
       TRACING_SAMPLING: "1.0"
       ZIPKIN_URL: http://zipkin:9411
@@ -143,7 +143,7 @@ services:
       CLIENT_ID: admin-cli
       ADMIN_USERNAME: ${KC_ADMIN_USERNAME}
       ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://192.168.1.21:8180/realms/${KEYCLOAK_REALM}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
     depends_on:
       servicio-notificaciones:
@@ -170,8 +170,8 @@ services:
       DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       INTERNAL_SECRET: ${INTERNAL_SECRET}
       COLA_DE_MENSAJES: http://cola-mensajes:8082
-      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      KEYCLOAK_ISSUER_URI: http://192.168.1.21:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://192.168.1.21:8180/realms/${KEYCLOAK_REALM}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
       ZIPKIN_URL: http://zipkin:9411/api/v2/spans
     depends_on:
@@ -199,8 +199,8 @@ services:
       SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/${MONGO_DB}
       BROKER_URL: http://broker-integracion:8083
       CALLBACK_URL: http://servicio-logistica:8081/api/planificacion/callback
-      AUTH_URL: http://localhost:8180
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      AUTH_URL: http://keycloak:8080
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://192.168.1.21:8180/realms/${KEYCLOAK_REALM}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
       OTLP_TRACES_ENDPOINT: http://zipkin:4318/v1/traces
       LOKI_URL: http://loki:3100/loki/api/v1/push
@@ -221,8 +221,6 @@ services:
       - "autoheal=true"
     ports:
       - "8080:8080"
-    extra_hosts:
-      - "localhost:host-gateway"
     environment:
       JAVA_TOOL_OPTIONS: "-XX:TieredStopAtLevel=1 -Xms192m -Xmx512m"
       SERVER_PORT: "8080"
@@ -233,13 +231,13 @@ services:
       SERVICIO_INCENTIVOS_URL: http://servicio-incentivos:8080/incentivos
       COLA_DE_MENSAJES: http://cola-mensajes:8082
       BROKER_LOGISTICA: http://broker-integracion:8083
-      AUTH_URL: http://localhost:8180
+      AUTH_URL: http://keycloak:8080
       REALM: ${KEYCLOAK_REALM}
       CLIENT_ID: admin-cli
       ADMIN_USERNAME: ${KC_ADMIN_USERNAME}
       ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD}
-      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      KEYCLOAK_ISSUER_URI: http://192.168.1.21:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://192.168.1.21:8180/realms/${KEYCLOAK_REALM}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
       OTLP_TRACES_ENDPOINT: http://zipkin:4318/v1/traces
       LOKI_URL: http://loki:3100/loki/api/v1/push
@@ -273,7 +271,7 @@ services:
       SERVICIO_LOGISTICA_ONLINE: http://servicio-logistica:8081
       SERVICIO_LOGISTICA_LOCAL: http://servicio-logistica:8081
       AUTH_URL: http://keycloak:8080
-      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://192.168.1.21:8180/realms/${KEYCLOAK_REALM}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
     depends_on:
       servicio-donaciones:
@@ -297,24 +295,29 @@ services:
     restart: unless-stopped
     ports:
       - "8090:8080"
-    extra_hosts:
-      - "localhost:host-gateway"
     environment:
       JAVA_TOOL_OPTIONS: "-XX:TieredStopAtLevel=1 -Xms128m -Xmx384m"
       PORT: "8080"
-      FRONTEND_URL: http://localhost:8090
+      FRONTEND_URL: http://192.168.1.21:8090
       DONACIONES_URL: http://servicio-donaciones:8080
       INCENTIVOS_URL: http://servicio-incentivos:8080
       LOGISTICA_URL: http://servicio-logistica:8081
       NOTIFICACIONES_URL: http://servicio-notificaciones:8083
-      AUTH_URL: http://localhost:8180
-      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/${KEYCLOAK_REALM}
+      # Llamadas internas servidor-a-servidor (admin-cli y cierre de sesión)
+      AUTH_URL: http://keycloak:8080
       REALM: ${KEYCLOAK_REALM}
       USER_CLIENT_ID: ${KEYCLOAK_USER_CLIENT_ID}
       KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
       ADMIN_CLIENT_ID: admin-cli
       CLIENT_USERNAME: ${KC_ADMIN_USERNAME}
       CLIENT_PASSWORD: ${KC_ADMIN_PASSWORD}
+      # Endpoints explícitos de Spring OAuth2 Client (evitan la consulta a localhost:8180 al arrancar)
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_ISSUER_URI: http://192.168.1.21:8180/realms/${KEYCLOAK_REALM}
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_AUTHORIZATION_URI: http://192.168.1.21:8180/realms/${KEYCLOAK_REALM}/protocol/openid-connect/auth
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_TOKEN_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_USER_INFO_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/userinfo
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}/protocol/openid-connect/certs
+      SPRING_SECURITY_OAUTH2_CLIENT_PROVIDER_KEYCLOAK_USER_NAME_ATTRIBUTE: preferred_username
     depends_on:
       keycloak:
         condition: service_healthy
