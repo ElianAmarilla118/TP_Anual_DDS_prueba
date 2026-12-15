@@ -29,16 +29,16 @@ import java.util.List;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
+//@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ServicioDonacionAsignada {
     private final ServicioDonantes servicioDonantes;
     private final ServicioDonacion servicioDonacion;
     private final ServicioBeneficiarias servicioBeneficiarias;
     private final RepoDonacionesAsignadas repoDonacionesAsignadas;
-    @Qualifier("restClientMensajes")
+    //@Qualifier("restClientMensajes")
     private final RestClient restClientMensajes;
-    @Qualifier("restClientBrokerLogistica")
+    //@Qualifier("restClientBrokerLogistica")
     private final RestClient restClientBrokerLogistica;
     private final Comunicador comunicador;
     @Value("${diasTolerablesDeVencimiento}")
@@ -198,5 +198,21 @@ public class ServicioDonacionAsignada {
             comunicador.enviarDonacionAsignada(donacionFinal, restClientBrokerLogistica);
         }
         return donacionFinal;
+    }
+    public ServicioDonacionAsignada(
+            ServicioDonantes servicioDonantes,
+            ServicioDonacion servicioDonacion,
+            ServicioBeneficiarias servicioBeneficiarias,
+            RepoDonacionesAsignadas repoDonacionesAsignadas,
+            @Qualifier("restClientMensajes") RestClient restClientMensajes,
+            @Qualifier("restClientBrokerLogistica") RestClient restClientBrokerLogistica,
+            Comunicador comunicador) {
+        this.servicioDonantes = servicioDonantes;
+        this.servicioDonacion = servicioDonacion;
+        this.servicioBeneficiarias = servicioBeneficiarias;
+        this.repoDonacionesAsignadas = repoDonacionesAsignadas;
+        this.restClientMensajes = restClientMensajes;
+        this.restClientBrokerLogistica = restClientBrokerLogistica;
+        this.comunicador = comunicador;
     }
 }

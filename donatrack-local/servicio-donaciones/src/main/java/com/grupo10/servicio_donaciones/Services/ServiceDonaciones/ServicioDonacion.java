@@ -19,7 +19,7 @@ import java.util.List;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
+//@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ServicioDonacion {
     private final RepoDonaciones repoDonaciones;
@@ -156,5 +156,19 @@ public class ServicioDonacion {
         ds.setearEstadosHistoricos();
         log.info("Estado de donación segmentada ID {} actualizado a vencida en la BD.", idSegmentada);
         return "Donacion actualizada";
+    }
+    public ServicioDonacion(
+        RepoDonaciones repoDonaciones,
+        RepoDonacionesAsignadas repoDonacionesAsignadas,
+        RepoDonantes repoDonantes,
+        ServicioDonantes servicioDonantes,
+        @Qualifier("restClientIncentivos") RestClient restClientIncentivos,
+        Comunicador comunicador) {
+    this.repoDonaciones = repoDonaciones;
+    this.repoDonacionesAsignadas = repoDonacionesAsignadas;
+    this.repoDonantes = repoDonantes;
+    this.servicioDonantes = servicioDonantes;
+    this.restClientIncentivos = restClientIncentivos;
+    this.comunicador = comunicador;
     }
 }

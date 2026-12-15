@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
+//@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ServicioDonantes {
     private final Importador importadorCSV = Importador.GetInstance();
@@ -304,5 +304,21 @@ public class ServicioDonantes {
         }
         comunicador.avisarDonanteEliminado(id, restClientIncentivos);
         return "Donante borrado";
+    }
+    public ServicioDonantes(
+        RepoDonantes repoDonantes,
+        RepoCategorias repoCategorias,
+        @Qualifier("restClientIncentivos") RestClient restClientIncentivos,
+        @Qualifier("restClientMensajes") RestClient restClientMensajes,
+        Comunicador comunicador,
+        KeycloakAdminService keycloakAdminService,
+        EntityManager entityManager) {
+    this.repoDonantes = repoDonantes;
+    this.repoCategorias = repoCategorias;
+    this.restClientIncentivos = restClientIncentivos;
+    this.restClientMensajes = restClientMensajes;
+    this.comunicador = comunicador;
+    this.keycloakAdminService = keycloakAdminService;
+    this.entityManager = entityManager;
     }
 }
